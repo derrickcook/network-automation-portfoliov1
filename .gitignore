@@ -1,6 +1,7 @@
 # Never commit real inventories, backups or reports from a live network
-inventory.yaml
-vlan-audit/inventory/hosts.yml
+/config-backup/inventory.yaml
+/interface-health/inventory.yaml
+/vlan-audit/inventory/hosts.yml
 backups/
 demo-backups/
 reports/

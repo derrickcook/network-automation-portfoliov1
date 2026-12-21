@@ -1,0 +1,14 @@
+# Sample inventory used by --demo. No real devices are contacted.
+devices:
+  - name: core-sw01
+    host: 10.0.0.1
+    platform: cisco_ios
+  - name: dist-sw02
+    host: 10.0.0.2
+    platform: arista_eos
+  - name: border-rtr01
+    host: 10.0.0.3
+    platform: juniper_junos
+  - name: edge-fw01
+    host: 10.0.0.4
+    platform: fortinet
