@@ -1,0 +1,22 @@
+# Copy to inventory.yaml and edit for your network.
+# platform is the Netmiko device type: cisco_ios, cisco_xe, cisco_nxos,
+# arista_eos, juniper_junos, paloalto_panos or fortinet.
+# Credentials are NOT stored here. Set NET_USERNAME and NET_PASSWORD
+# environment variables, or the tool will prompt for them.
+devices:
+  - name: core-sw01
+    host: 10.0.0.1
+    platform: cisco_ios
+  - name: dc-leaf01
+    host: 10.0.0.20
+    platform: arista_eos
+  - name: border-rtr01
+    host: 10.0.0.3
+    platform: juniper_junos
+  - name: pa-fw01
+    host: 10.0.0.30
+    platform: paloalto_panos
+  - name: edge-fw01
+    host: 10.0.0.4
+    platform: fortinet
+    port: 22

@@ -1,0 +1,7 @@
+# Same structure that arista.eos.eos_vlans returns with state: gathered
+gathered:
+  - { vlan_id: 10, name: USERS, state: active }
+  - { vlan_id: 20, name: voice-old, state: active }
+  - { vlan_id: 30, name: GUEST, state: active }
+  - { vlan_id: 99, name: MGMT, state: active }
+  - { vlan_id: 666, name: TEST-DO-NOT-USE, state: active }

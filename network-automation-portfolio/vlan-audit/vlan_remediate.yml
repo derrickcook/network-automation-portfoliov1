@@ -1,0 +1,35 @@
+---
+# VLAN remediation: adds missing VLANs and corrects VLAN names so switches
+# match group_vars/all.yml.
+#
+# Safety:
+#   - Uses state: merged, so it only adds or updates. It never deletes VLANs.
+#   - Always preview first:   ansible-playbook vlan_remediate.yml --check --diff
+#   - Limit to one switch:    ansible-playbook vlan_remediate.yml --limit access-sw01
+
+- name: Bring VLANs in line with the standard
+  hosts: switches
+  gather_facts: false
+
+  vars:
+    desired_vlans: >-
+      {{ (intended_vlans + (site_vlans | default([])))
+         | map('combine', {'state': 'active'}) | list }}
+
+  tasks:
+    - name: Refuse to run against the demo inventory
+      ansible.builtin.assert:
+        that: not (demo_mode | default(false))
+        fail_msg: "Remediation needs real switches; the demo inventory has none."
+
+    - name: Apply VLANs on Cisco IOS / IOS-XE
+      cisco.ios.ios_vlans:
+        config: "{{ desired_vlans }}"
+        state: merged
+      when: ansible_network_os == 'cisco.ios.ios'
+
+    - name: Apply VLANs on Arista EOS
+      arista.eos.eos_vlans:
+        config: "{{ desired_vlans }}"
+        state: merged
+      when: ansible_network_os == 'arista.eos.eos'

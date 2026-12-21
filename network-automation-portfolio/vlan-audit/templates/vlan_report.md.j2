@@ -1,0 +1,55 @@
+# VLAN Compliance Report
+
+Generated: {{ now(fmt='%Y-%m-%d %H:%M') }}
+
+**{{ switches | length - drifted | length }} of {{ switches | length }} switches match the VLAN standard.**
+
+## Intended VLANs
+
+| VLAN | Name |
+|---:|---|
+{% for v in intended_vlans | sort(attribute='vlan_id') %}
+| {{ v.vlan_id }} | {{ v.name }} |
+{% endfor %}
+
+## Results by switch
+
+| Switch | Status | Missing | Extra | Misnamed |
+|---|---|---:|---:|---:|
+{% for sw in switches %}
+{% set d = hostvars[sw].drift %}
+| {{ sw }} | {{ 'Compliant' if d.compliant else 'Drift' }} | {{ d.missing | length }} | {{ d.extra | length }} | {{ d.name_mismatch | length }} |
+{% endfor %}
+{% for sw in drifted %}
+{% set d = hostvars[sw].drift %}
+
+## {{ sw }}
+
+{% if d.missing %}
+**Missing VLANs** (in the standard, not on the switch):
+{% for v in d.missing %}
+- VLAN {{ v.vlan_id }} `{{ v.name }}`
+{% endfor %}
+
+{% endif %}
+{% if d.extra %}
+**Extra VLANs** (on the switch, not in the standard; confirm before removing):
+{% for v in d.extra %}
+- VLAN {{ v.vlan_id }} `{{ v.name }}`
+{% endfor %}
+
+{% endif %}
+{% if d.name_mismatch %}
+**Wrong names:**
+{% for v in d.name_mismatch %}
+- VLAN {{ v.vlan_id }}: is `{{ v.actual }}`, should be `{{ v.expected }}`
+{% endfor %}
+
+{% endif %}
+{% endfor %}
+{% if drifted %}
+
+## Next steps
+
+Run `ansible-playbook vlan_remediate.yml --check --diff` to preview the fix for missing and misnamed VLANs. Extra VLANs are never removed automatically.
+{% endif %}

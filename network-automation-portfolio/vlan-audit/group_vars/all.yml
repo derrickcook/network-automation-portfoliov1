@@ -1,0 +1,16 @@
+# The intended VLAN standard. Every switch in the audit is checked against it.
+# Add per-switch exceptions in host_vars/<switch>.yml with the same format
+# under `site_vlans`; they are added to this list for that switch only.
+intended_vlans:
+  - { vlan_id: 10, name: USERS }
+  - { vlan_id: 20, name: VOICE }
+  - { vlan_id: 30, name: GUEST }
+  - { vlan_id: 99, name: MGMT }
+
+site_vlans: []
+
+# Where reports are written (relative to the playbook directory)
+report_dir: reports
+
+# Set to true to make the playbook fail when drift is found (useful in CI)
+fail_on_drift: false

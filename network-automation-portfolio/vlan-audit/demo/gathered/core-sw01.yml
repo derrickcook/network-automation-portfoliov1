@@ -1,0 +1,7 @@
+# Same structure that cisco.ios.ios_vlans returns with state: gathered
+gathered:
+  - { vlan_id: 1, name: default, state: active, shutdown: disabled }
+  - { vlan_id: 10, name: USERS, state: active, shutdown: disabled }
+  - { vlan_id: 20, name: VOICE, state: active, shutdown: disabled }
+  - { vlan_id: 30, name: GUEST, state: active, shutdown: disabled }
+  - { vlan_id: 99, name: MGMT, state: active, shutdown: disabled }

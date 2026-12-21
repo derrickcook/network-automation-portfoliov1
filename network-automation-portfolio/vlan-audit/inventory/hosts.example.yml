@@ -1,0 +1,22 @@
+# Copy to inventory/hosts.yml and edit for your network.
+# Credentials: pass with -u and --ask-pass, or use ansible-vault for
+# ansible_user / ansible_password. Never commit plain-text passwords.
+all:
+  children:
+    switches:
+      children:
+        ios:
+          hosts:
+            access-sw01: { ansible_host: 10.0.0.11 }
+            core-sw01: { ansible_host: 10.0.0.1 }
+          vars:
+            ansible_network_os: cisco.ios.ios
+        eos:
+          hosts:
+            dist-sw02: { ansible_host: 10.0.0.2 }
+          vars:
+            ansible_network_os: arista.eos.eos
+      vars:
+        ansible_connection: ansible.netcommon.network_cli
+        ansible_become: true
+        ansible_become_method: enable

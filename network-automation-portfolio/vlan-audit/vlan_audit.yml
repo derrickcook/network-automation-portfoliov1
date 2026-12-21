@@ -1,0 +1,98 @@
+---
+# VLAN compliance audit.
+# Reads the VLANs on every switch, compares them with the intended standard in
+# group_vars/all.yml, and writes a Markdown and JSON drift report.
+# Read-only: this playbook never changes device configuration.
+#
+#   ansible-playbook vlan_audit.yml                     # real switches
+#   ansible-playbook -i inventory/demo.yml vlan_audit.yml   # demo, no devices
+
+- name: Audit VLANs against the intended standard
+  hosts: switches
+  gather_facts: false
+
+  tasks:
+    - name: Gather VLANs from Cisco IOS / IOS-XE
+      cisco.ios.ios_vlans:
+        state: gathered
+      register: ios_result
+      when:
+        - not (demo_mode | default(false))
+        - ansible_network_os == 'cisco.ios.ios'
+
+    - name: Gather VLANs from Arista EOS
+      arista.eos.eos_vlans:
+        state: gathered
+      register: eos_result
+      when:
+        - not (demo_mode | default(false))
+        - ansible_network_os == 'arista.eos.eos'
+
+    - name: Load sample VLAN data (demo mode)
+      ansible.builtin.include_vars:
+        file: "demo/gathered/{{ inventory_hostname }}.yml"
+        name: demo_result
+      when: demo_mode | default(false)
+
+    - name: Compare with the intended VLANs
+      ansible.builtin.set_fact:
+        drift: >-
+          {{ (current_vlans | default([], true))
+             | vlan_drift(intended_vlans + (site_vlans | default([]))) }}
+      vars:
+        current_vlans: >-
+          {{ demo_result.gathered if (demo_mode | default(false))
+             else (ios_result.gathered | default(eos_result.gathered | default([]))) }}
+
+    - name: Show result for this switch
+      ansible.builtin.debug:
+        msg: >-
+          {{ 'Compliant' if drift.compliant else
+             'DRIFT: ' ~ drift.missing | length ~ ' missing, '
+             ~ drift.extra | length ~ ' extra, '
+             ~ drift.name_mismatch | length ~ ' misnamed' }}
+
+- name: Write the drift report
+  hosts: localhost
+  gather_facts: false
+  connection: local
+
+  vars:
+    switches: "{{ groups['switches'] | default([]) | sort }}"
+    timestamp: "{{ now(fmt='%Y-%m-%d_%H%M') }}"
+    drifted: >-
+      {{ switches | map('extract', hostvars) | rejectattr('drift.compliant')
+         | map(attribute='inventory_hostname') | list }}
+
+  tasks:
+    - name: Create the report folder
+      ansible.builtin.file:
+        path: "{{ playbook_dir }}/{{ report_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Write the Markdown report
+      ansible.builtin.template:
+        src: templates/vlan_report.md.j2
+        dest: "{{ playbook_dir }}/{{ report_dir }}/vlan-audit-{{ timestamp }}.md"
+        mode: "0644"
+
+    - name: Write the JSON report
+      ansible.builtin.copy:
+        content: >-
+          {{ dict(switches | zip(switches | map('extract', hostvars, 'drift'))) | to_nice_json }}
+        dest: "{{ playbook_dir }}/{{ report_dir }}/vlan-audit-{{ timestamp }}.json"
+        mode: "0644"
+
+    - name: Summary
+      ansible.builtin.debug:
+        msg: >-
+          {{ switches | length - drifted | length }} of {{ switches | length }} switches compliant.
+          Report: {{ report_dir }}/vlan-audit-{{ timestamp }}.md
+
+    - name: Fail when drift was found (only if fail_on_drift is true)
+      ansible.builtin.fail:
+        msg: "VLAN drift found on: {{ drifted | join(', ') }}"
+      when:
+        - fail_on_drift | default(false) | bool
+        - drifted | length > 0

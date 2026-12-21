@@ -1,0 +1,19 @@
+# Demo inventory: no devices are contacted. VLAN data is read from demo/gathered/.
+all:
+  children:
+    switches:
+      children:
+        ios:
+          hosts:
+            access-sw01:
+            core-sw01:
+          vars:
+            ansible_network_os: cisco.ios.ios
+        eos:
+          hosts:
+            dist-sw02:
+          vars:
+            ansible_network_os: arista.eos.eos
+      vars:
+        ansible_connection: local
+        demo_mode: true

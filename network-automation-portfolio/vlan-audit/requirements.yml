@@ -1,0 +1,6 @@
+---
+# Install with: ansible-galaxy collection install -r requirements.yml
+collections:
+  - name: ansible.netcommon
+  - name: cisco.ios
+  - name: arista.eos

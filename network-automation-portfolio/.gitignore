@@ -1,0 +1,19 @@
+# Never commit real inventories, backups or reports from a live network
+inventory.yaml
+vlan-audit/inventory/hosts.yml
+backups/
+demo-backups/
+reports/
+*.xlsx
+interface-health-report.csv
+health-report.csv
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Ansible
+*.retry

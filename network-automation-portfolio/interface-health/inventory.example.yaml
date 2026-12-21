@@ -1,0 +1,9 @@
+# Copy to inventory.yaml. Credentials come from NET_USERNAME / NET_PASSWORD
+# or a prompt, never from this file. Supports cisco_ios and cisco_xe.
+devices:
+  - name: core-sw01
+    host: 10.0.0.1
+    platform: cisco_ios
+  - name: access-sw01
+    host: 10.0.0.11
+    platform: cisco_xe
